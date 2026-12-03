@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Editor and operating system
+.DS_Store
+.vscode/
+.idea/
+
+# Temporary and backup files
+*.tmp
+*.bak
+*_backup.py
+
+# Streamlit
+.streamlit/secrets.toml

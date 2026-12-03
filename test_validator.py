@@ -1,0 +1,76 @@
+
+import unittest
+import sympy as sp
+
+from network import TrafficNetwork, Road
+from validator import (
+    verify_solution,
+    check_nonnegative,
+    check_capacity
+)
+
+
+class TestTrafficValidation(unittest.TestCase):
+
+    def setUp(self):
+        self.network = TrafficNetwork(
+            junctions=["B"],
+            boundary_nodes=["A", "C"],
+            roads=[
+                Road("R1", "A", "B", flow=50, capacity=100),
+                Road("R2", "B", "C", flow=None, capacity=80)
+            ]
+        )
+
+    def test_valid_equation_solution(self):
+        A = sp.Matrix([[1, 1]])
+        b = sp.Matrix([10])
+        solution = sp.Matrix([4, 6])
+
+        result = verify_solution(A, b, solution)
+
+        self.assertTrue(result["verified"])
+
+    def test_invalid_equation_solution(self):
+        A = sp.Matrix([[1, 1]])
+        b = sp.Matrix([10])
+        solution = sp.Matrix([4, 5])
+
+        result = verify_solution(A, b, solution)
+
+        self.assertFalse(result["verified"])
+
+    def test_negative_traffic_flow(self):
+        values = {"x_R2": -10}
+
+        result = check_nonnegative(self.network, values)
+
+        self.assertFalse(result["physically_possible"])
+        self.assertTrue(result["problems"])
+
+    def test_nonnegative_traffic_flow(self):
+        values = {"x_R2": 40}
+
+        result = check_nonnegative(self.network, values)
+
+        self.assertTrue(result["physically_possible"])
+        self.assertEqual(result["problems"], [])
+
+    def test_traffic_within_capacity(self):
+        values = {"x_R2": 60}
+
+        result = check_capacity(self.network, values)
+
+        self.assertTrue(result["within_capacity"])
+
+    def test_traffic_exceeds_capacity(self):
+        values = {"x_R2": 100}
+
+        result = check_capacity(self.network, values)
+
+        self.assertFalse(result["within_capacity"])
+        self.assertTrue(result["problems"])
+
+
+if __name__ == "__main__":
+    unittest.main()
