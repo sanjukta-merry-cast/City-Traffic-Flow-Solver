@@ -135,6 +135,8 @@ The mathematical engine and adaptive traffic signal controller are separate comp
 
 | File | Purpose |
 |---|---|
+| `test_network.py` | Traffic network structure and input validation tests |
+| `test_equation_builder.py` | Traffic-flow equation construction tests |
 | `test_solver.py` | Mathematical solver tests |
 | `test_validator.py` | Mathematical and traffic-flow validation tests |
 | `test_fairness.py` | Traffic fairness tests |
@@ -235,10 +237,12 @@ python3 -m unittest discover -v
 
 ## 10. Testing
 
-The project currently passes **58 automated unit tests**, with zero failures in the latest full test run.
+The project currently passes **83 automated unit tests**, with zero failures in the latest full test run.
 
 Testing covers:
 
+- Traffic network structure and input validation.
+- Traffic-flow equation construction.
 - Mathematical solver behaviour.
 - Input and solution validation.
 - Traffic priority calculations.
