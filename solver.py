@@ -1,39 +1,53 @@
-
 import sympy as sp
 
 
-def solve_traffic(A, b, variables):
+def _as_matrix(value, name):
+    """Convert supported input to a SymPy matrix with a clear error."""
+    try:
+        return sp.Matrix(value)
+    except (TypeError, ValueError, sp.SympifyError) as error:
+        raise ValueError(f"{name} must be convertible to a SymPy matrix.") from error
 
-    if A.cols == 0:
-        raise ValueError("No unknown variables were provided.")
+
+def solve_traffic(A, b, variables):
+    """Classify and solve A*x=b, validating dimensions before solving."""
+    A = _as_matrix(A, "A")
+    b = _as_matrix(b, "b")
+    variables = list(variables)
+
+    if A.rows == 0 or A.cols == 0:
+        raise ValueError("The coefficient matrix must have at least one row and column.")
+
+    if b.shape != (A.rows, 1):
+        raise ValueError("The constants matrix must be a column vector matching A's rows.")
+
+    if len(variables) != A.cols:
+        raise ValueError("The number of variables must match the columns of A.")
+
+    if any(not isinstance(variable, sp.Symbol) for variable in variables):
+        raise ValueError("Every variable must be a SymPy Symbol.")
+
+    if len(set(variables)) != len(variables):
+        raise ValueError("Variables must be unique.")
 
     rank_A = A.rank()
-
-    augmented = A.row_join(b)
-
-    rank_augmented = augmented.rank()
-
+    rank_augmented = A.row_join(b).rank()
     number_of_variables = len(variables)
 
-    # CASE 1: No solution
     if rank_A < rank_augmented:
-
         return {
             "status": "NO_SOLUTION",
             "message": "The traffic equations are inconsistent.",
             "values": None
         }
 
-    # CASE 2: Unique solution
     if rank_A == number_of_variables:
-
-        solution, parameters = A.gauss_jordan_solve(b)
-
+        solution, _parameters = A.gauss_jordan_solve(b)
+        solution = solution.applyfunc(sp.simplify)
         values = {
-            str(variable): sp.simplify(solution[i])
+            str(variable): solution[i]
             for i, variable in enumerate(variables)
         }
-
         return {
             "status": "UNIQUE",
             "message": "Exactly one solution exists.",
@@ -41,17 +55,20 @@ def solve_traffic(A, b, variables):
             "solution_vector": solution
         }
 
-    # CASE 3: Infinitely many solutions
     solution_set = sp.linsolve((A, b), *variables)
+    if solution_set is sp.EmptySet or not solution_set:
+        return {
+            "status": "NO_SOLUTION",
+            "message": "The traffic equations are inconsistent.",
+            "values": None
+        }
 
     general_solution = next(iter(solution_set))
-
     return {
         "status": "INFINITE",
         "message": "Infinitely many solutions exist.",
         "values": {
-            str(variable): expression
-            for variable, expression
-            in zip(variables, general_solution)
+            str(variable): sp.simplify(expression)
+            for variable, expression in zip(variables, general_solution)
         }
     }
