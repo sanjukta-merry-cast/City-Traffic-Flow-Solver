@@ -71,6 +71,32 @@ class TestTrafficValidation(unittest.TestCase):
         self.assertFalse(result["within_capacity"])
         self.assertTrue(result["problems"])
 
+    def test_symbolic_sign_is_undetermined_not_valid(self):
+        x = sp.Symbol("x")
+        result = check_nonnegative(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["physically_possible"])
+        self.assertTrue(result["undetermined"])
+
+    def test_missing_unknown_flow_is_undetermined(self):
+        result = check_nonnegative(self.network, {})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["physically_possible"])
+
+    def test_symbolic_capacity_is_undetermined(self):
+        x = sp.Symbol("x")
+        result = check_capacity(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["within_capacity"])
+
+    def test_solution_vector_dimension_is_validated(self):
+        with self.assertRaises(ValueError):
+            verify_solution(
+                sp.Matrix([[1, 1]]),
+                sp.Matrix([10]),
+                sp.Matrix([10])
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
