@@ -1,6 +1,12 @@
 import sympy as sp
 
 
+def _validate_values(values):
+    """Ensure supplied traffic-flow values use the expected dictionary format."""
+    if not isinstance(values, dict):
+        raise ValueError("values must be provided as a dictionary.")
+
+
 def verify_solution(A, b, solution_vector):
     """Check that a candidate vector satisfies A*x=b exactly."""
     try:
@@ -19,6 +25,7 @@ def verify_solution(A, b, solution_vector):
 
     residual = A * solution_vector - b
     checks = [sp.simplify(value) == 0 for value in residual]
+
     return {
         "verified": all(checks),
         "residuals": list(residual),
@@ -43,6 +50,8 @@ def _get_flow(road, values):
 
 def check_nonnegative(network, values):
     """Classify each road flow as nonnegative, negative, or undetermined."""
+    _validate_values(values)
+
     problems = []
     undetermined = []
 
@@ -64,6 +73,7 @@ def check_nonnegative(network, values):
     status = "INVALID" if problems else (
         "UNDETERMINED" if undetermined else "VALID"
     )
+
     return {
         "status": status,
         "physically_possible": True if status == "VALID" else (
@@ -76,6 +86,8 @@ def check_nonnegative(network, values):
 
 def check_capacity(network, values):
     """Classify each known road flow against its configured capacity."""
+    _validate_values(values)
+
     problems = []
     undetermined = []
 
@@ -93,6 +105,7 @@ def check_capacity(network, values):
             continue
 
         excess = sp.simplify(flow - road.capacity)
+
         if excess.is_positive is True:
             problems.append(
                 f"Road {road.road_id} exceeds its capacity "
@@ -107,6 +120,7 @@ def check_capacity(network, values):
     status = "INVALID" if problems else (
         "UNDETERMINED" if undetermined else "VALID"
     )
+
     return {
         "status": status,
         "within_capacity": True if status == "VALID" else (

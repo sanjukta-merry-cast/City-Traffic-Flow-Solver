@@ -98,5 +98,34 @@ class TestTrafficValidation(unittest.TestCase):
             )
 
 
+    def test_rejects_none_values(self):
+        with self.assertRaises(ValueError):
+            check_nonnegative(self.network, None)
+
+    def test_rejects_non_dictionary_values(self):
+        with self.assertRaises(ValueError):
+            check_capacity(self.network, ["x_R2", 40])
+
+    def test_flow_equal_to_capacity_is_valid(self):
+        result = check_capacity(self.network, {"x_R2": 80})
+        self.assertEqual(result["status"], "VALID")
+        self.assertTrue(result["within_capacity"])
+
+    def test_non_real_flow_is_invalid(self):
+        result = check_nonnegative(self.network, {"x_R2": sp.I})
+        self.assertEqual(result["status"], "INVALID")
+        self.assertFalse(result["physically_possible"])
+
+    def test_invalid_flow_expression_is_undetermined(self):
+        result = check_nonnegative(self.network, {"x_R2": object()})
+        self.assertEqual(result["status"], "UNDETERMINED")
+
+    def test_symbolic_capacity_boundary_is_undetermined(self):
+        x = sp.Symbol("x", real=True)
+        result = check_capacity(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["within_capacity"])
+
+
 if __name__ == "__main__":
     unittest.main()

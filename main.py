@@ -170,12 +170,36 @@ def main():
 
             print("\n--- ROAD CAPACITY VALIDATION ---")
             print(
-                "All roads within capacity:",
+                "Known road capacities respected:",
                 capacity_check["within_capacity"]
             )
 
             for problem in capacity_check["problems"]:
                 print(problem)
+
+            for issue in physical["undetermined"]:
+                print("Undetermined:", issue)
+
+            for issue in capacity_check["undetermined"]:
+                print("Undetermined:", issue)
+
+            print("\n--- FINAL VALIDATION RESULT ---")
+
+            if (
+                not verification["verified"]
+                or physical["status"] == "INVALID"
+                or capacity_check["status"] == "INVALID"
+            ):
+                final_status = "INVALID"
+            elif (
+                physical["status"] == "UNDETERMINED"
+                or capacity_check["status"] == "UNDETERMINED"
+            ):
+                final_status = "UNDETERMINED"
+            else:
+                final_status = "VALID"
+
+            print("Overall result:", final_status)
 
         # Step 6: Infinite solutions
         elif result["status"] == "INFINITE":

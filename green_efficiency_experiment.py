@@ -1,4 +1,3 @@
-
 from traffic_signal_controller import TrafficSignalController
 from traffic_simulation import TrafficSimulation
 
@@ -26,68 +25,6 @@ def run_experiment(name, arrival_rates, seed=42):
     print("\n" + "=" * 85)
     print("SCENARIO:", name)
     print("=" * 85)
-
-    simulation = TrafficSimulation(
-        arrival_rates=arrival_rates,
-        seed=seed,
-        service_rate=1
-    )
-
-    controller = TrafficSignalController()
-
-    green_seconds = {d: 0 for d in "NSEW"}
-    idle_opportunities = {d: 0 for d in "NSEW"}
-    vehicles_served = {d: 0 for d in "NSEW"}
-
-    while simulation.time < SIMULATION_DURATION:
-
-        traffic = simulation.get_traffic_data()
-        decision = controller.select_phase(traffic)
-
-        duration = decision["green_duration"]
-
-        if decision["phase"] == "NORTH_SOUTH":
-            directions = {"N", "S"}
-        else:
-            directions = {"E", "W"}
-
-        actual_green = min(
-            duration,
-            SIMULATION_DURATION - simulation.time
-        )
-
-        for _ in range(actual_green):
-
-            for direction in directions:
-
-                road = simulation.roads[direction]
-
-                green_seconds[direction] += 1
-
-                # An idle opportunity occurs when the road
-                # has no vehicle waiting before this second's service.
-                if not road["queue"]:
-                    idle_opportunities[direction] += 1
-
-                previous_departures = road["total_departed"]
-
-                simulation.step({direction})
-
-                newly_departed = (
-                    road["total_departed"] - previous_departures
-                )
-
-                vehicles_served[direction] += newly_departed
-
-            simulation.time += 0  # No additional time advancement
-
-        # The loop above advances the simulation once per direction.
-        # Correct the time handling by using the dedicated cycle below.
-
-        break
-
-    # Restart with a clean simulation and run the experiment
-    # with simultaneous service on both green approaches.
 
     simulation = TrafficSimulation(
         arrival_rates=arrival_rates,
@@ -207,6 +144,7 @@ def run_experiment(name, arrival_rates, seed=42):
     print("-" * 85)
 
     for direction in "NSEW":
+
         total = green_seconds[direction]
         idle = idle_opportunities[direction]
 

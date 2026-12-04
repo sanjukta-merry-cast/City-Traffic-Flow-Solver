@@ -109,5 +109,18 @@ class TestTrafficSolver(unittest.TestCase):
             solve_traffic(sp.zeros(0, 1), sp.zeros(0, 1), [sp.Symbol("x")])
 
 
+    def test_rejects_none_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), None)
+
+    def test_rejects_non_iterable_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), 123)
+
+    def test_rejects_non_symbol_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), ["x"])
+
+
 if __name__ == "__main__":
     unittest.main()

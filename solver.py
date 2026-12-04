@@ -13,7 +13,11 @@ def solve_traffic(A, b, variables):
     """Classify and solve A*x=b, validating dimensions before solving."""
     A = _as_matrix(A, "A")
     b = _as_matrix(b, "b")
-    variables = list(variables)
+
+    try:
+        variables = list(variables)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Variables must be provided as an iterable of SymPy Symbols.") from error
 
     if A.rows == 0 or A.cols == 0:
         raise ValueError("The coefficient matrix must have at least one row and column.")

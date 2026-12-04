@@ -95,6 +95,62 @@ class TestNetworkValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_network(network)
 
+    def test_empty_junction_name_is_rejected(self):
+        network = self.make_network()
+        network.junctions = [" "]
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_empty_boundary_node_name_is_rejected(self):
+        network = self.make_network()
+        network.boundary_nodes.append("")
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_non_string_junction_is_rejected(self):
+        network = self.make_network()
+        network.junctions = [123]
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_empty_road_id_is_rejected(self):
+        network = self.make_network()
+        network.roads[0].road_id = " "
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_non_road_object_is_rejected(self):
+        network = self.make_network()
+        network.roads[0] = "R1"
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_non_string_road_endpoint_is_rejected(self):
+        network = self.make_network()
+        network.roads[0].start = 123
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_non_list_junctions_are_rejected(self):
+        network = self.make_network()
+        network.junctions = "J1"
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
+    def test_non_list_roads_are_rejected(self):
+        network = self.make_network()
+        network.roads = "R1"
+
+        with self.assertRaises(ValueError):
+            validate_network(network)
+
 
 if __name__ == "__main__":
     unittest.main()
