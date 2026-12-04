@@ -83,6 +83,44 @@ class TestTrafficSolver(unittest.TestCase):
         self.assertEqual(result["status"], "UNIQUE")
         self.assertEqual(result["values"]["x"], -5)
 
+    def test_rejects_mismatched_matrix_dimensions(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(
+                sp.Matrix([[1, 2], [3, 4]]),
+                sp.Matrix([1]),
+                [sp.Symbol("x"), sp.Symbol("y")]
+            )
+
+    def test_rejects_variable_count_mismatch(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(
+                sp.Matrix([[1, 2]]),
+                sp.Matrix([3]),
+                [sp.Symbol("x")]
+            )
+
+    def test_rejects_duplicate_variables(self):
+        x = sp.Symbol("x")
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1, 1]]), sp.Matrix([2]), [x, x])
+
+    def test_rejects_empty_matrix(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.zeros(0, 1), sp.zeros(0, 1), [sp.Symbol("x")])
+
+
+    def test_rejects_none_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), None)
+
+    def test_rejects_non_iterable_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), 123)
+
+    def test_rejects_non_symbol_variables(self):
+        with self.assertRaises(ValueError):
+            solve_traffic(sp.Matrix([[1]]), sp.Matrix([5]), ["x"])
+
 
 if __name__ == "__main__":
     unittest.main()

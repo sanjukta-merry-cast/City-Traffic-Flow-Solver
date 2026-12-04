@@ -71,6 +71,61 @@ class TestTrafficValidation(unittest.TestCase):
         self.assertFalse(result["within_capacity"])
         self.assertTrue(result["problems"])
 
+    def test_symbolic_sign_is_undetermined_not_valid(self):
+        x = sp.Symbol("x")
+        result = check_nonnegative(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["physically_possible"])
+        self.assertTrue(result["undetermined"])
+
+    def test_missing_unknown_flow_is_undetermined(self):
+        result = check_nonnegative(self.network, {})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["physically_possible"])
+
+    def test_symbolic_capacity_is_undetermined(self):
+        x = sp.Symbol("x")
+        result = check_capacity(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["within_capacity"])
+
+    def test_solution_vector_dimension_is_validated(self):
+        with self.assertRaises(ValueError):
+            verify_solution(
+                sp.Matrix([[1, 1]]),
+                sp.Matrix([10]),
+                sp.Matrix([10])
+            )
+
+
+    def test_rejects_none_values(self):
+        with self.assertRaises(ValueError):
+            check_nonnegative(self.network, None)
+
+    def test_rejects_non_dictionary_values(self):
+        with self.assertRaises(ValueError):
+            check_capacity(self.network, ["x_R2", 40])
+
+    def test_flow_equal_to_capacity_is_valid(self):
+        result = check_capacity(self.network, {"x_R2": 80})
+        self.assertEqual(result["status"], "VALID")
+        self.assertTrue(result["within_capacity"])
+
+    def test_non_real_flow_is_invalid(self):
+        result = check_nonnegative(self.network, {"x_R2": sp.I})
+        self.assertEqual(result["status"], "INVALID")
+        self.assertFalse(result["physically_possible"])
+
+    def test_invalid_flow_expression_is_undetermined(self):
+        result = check_nonnegative(self.network, {"x_R2": object()})
+        self.assertEqual(result["status"], "UNDETERMINED")
+
+    def test_symbolic_capacity_boundary_is_undetermined(self):
+        x = sp.Symbol("x", real=True)
+        result = check_capacity(self.network, {"x_R2": x})
+        self.assertEqual(result["status"], "UNDETERMINED")
+        self.assertIsNone(result["within_capacity"])
+
 
 if __name__ == "__main__":
     unittest.main()
